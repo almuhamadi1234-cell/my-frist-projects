@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Yemeni Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="CSS/Styles.css">
+    <!-- <link rel="stylesheet" href="..//CSS/responsive.css"> -->
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-store"></i>
+                    Yemeni Store
+                </div>
+                
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <nav class="nav">
+                    <ul class="nav-list" id="navList">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="Product.html">Products</a></li>
+                        <li><a href="About.html">About Us</a></li>
+                        <li><a href="Contact.html">Contact</a></li>
+                        <li><a href="Login.html">Login</a></li>
+                        <li><a href="Sign Up.html">Sign Up</a></li>
+                        <li><a href="Cart.html"><i class="fas fa-shopping-cart"></i> Cart <span id="cartCount">0</span></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Product Details Section -->
+            <section class="product-detail" id="honey">
+                <div class="product-gallery">
+                    <img src="images/عسل السدر.jpg" alt="Yemeni Sidr Honey">
+                </div>
+                
+                <div class="product-info-detail">
+                    <h1>Yemeni Sidr Honey</h1>
+                    <p class="price">$15.00</p>
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span>(24 reviews)</span>
+                    </div>
+                    
+                    <p class="product-description">
+                        100% pure Sidr honey from the mountains of Yemen. This premium honey is known for its rich flavor, 
+                        unique aroma, and numerous health benefits. Collected from the flowers of the Sidr tree, which is 
+                        native to Yemen.
+                    </p>
+                    
+                    <div class="product-specs">
+                        <h3>Specifications</h3>
+                        <ul>
+                            <li><strong>Weight:</strong> 500g</li>
+                            <li><strong>Origin:</strong> Hadramout, Yemen</li>
+                            <li><strong>Type:</strong> Pure Sidr Honey</li>
+                            <li><strong>Storage:</strong> Keep in cool, dry place</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <label for="quantity">Quantity:</label>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" id="decrease">-</button>
+                            <input type="number" id="quantity" value="1" min="1" max="10">
+                            <button class="quantity-btn" id="increase">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <button class="btn btn-primary add-to-cart" data-product-id="1" data-product-name="Yemeni Sidr Honey" data-product-price="15.00">Add to Cart</button>
+                        <a href="Product.html" class="btn btn-outline">Back to Products</a>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Product Tabs -->
+            <section class="product-tabs">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="description">Description</button>
+                    <button class="tab-btn" data-tab="reviews">Reviews</button>
+                    <button class="tab-btn" data-tab="shipping">Shipping</button>
+                </div>
+                
+                <div class="tab-content active" id="description">
+                    <h3>About Yemeni Sidr Honey</h3>
+                    <p>
+                        Yemeni Sidr honey is considered one of the finest and most expensive honeys in the world. 
+                        It is produced by bees that feed exclusively on the nectar of the Sidr tree (Ziziphus spina-christi), 
+                        which grows in the dry regions of Yemen.
+                    </p>
+                    <p>
+                        This honey has a distinctive rich flavor and a thick, creamy texture. It is dark amber in color 
+                        and has a unique aroma that sets it apart from other types of honey. Yemeni Sidr honey is known 
+                        for its medicinal properties and is often used in traditional medicine.
+                    </p>
+                    <p>
+                        Our honey is sourced directly from beekeepers in Yemen, ensuring authenticity and fair trade practices. 
+                        Each jar is carefully packed to preserve its quality and nutritional value.
+                    </p>
+                </div>
+                
+                <div class="tab-content" id="reviews">
+                    <h3>Customer Reviews</h3>
+                    <div class="review">
+                        <div class="review-header">
+                            <div class="reviewer">Ahmed S.</div>
+                            <div class="review-date">October 15, 2023</div>
+                        </div>
+                        <div class="review-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p>This is the best honey I've ever tasted! The flavor is rich and complex. Will definitely order again.</p>
+                    </div>
+                    
+                    <div class="review">
+                        <div class="review-header">
+                            <div class="reviewer">Sarah M.</div>
+                            <div class="review-date">October 8, 2023</div>
+                        </div>
+                        <div class="review-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p>Authentic Yemeni honey just like what my grandmother used to have. The quality is exceptional.</p>
+                    </div>
+                    
+                    <div class="add-review">
+                        <h4>Add Your Review</h4>
+                        <form class="review-form">
+                            <div class="form-group">
+                                <label for="reviewer-name">Your Name</label>
+                                <input type="text" id="reviewer-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="review-rating">Rating</label>
+                                <select id="review-rating" required>
+                                    <option value="">Select Rating</option>
+                                    <option value="5">5 Stars</option>
+                                    <option value="4">4 Stars</option>
+                                    <option value="3">3 Stars</option>
+                                    <option value="2">2 Stars</option>
+                                    <option value="1">1 Star</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="review-text">Your Review</label>
+                                <textarea id="review-text" rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="shipping">
+                    <h3>Shipping Information</h3>
+                    <p>We ship worldwide using trusted carriers to ensure your order arrives safely and on time.</p>
+                    
+                    <h4>Shipping Options:</h4>
+                    <ul>
+                        <li><strong>Standard Shipping:</strong> 5-10 business days - $5.00</li>
+                        <li><strong>Express Shipping:</strong> 3-5 business days - $15.00</li>
+                        <li><strong>Free Shipping:</strong> Available for orders over $50</li>
+                    </ul>
+                    
+                    <h4>Returns Policy:</h4>
+                    <p>We offer a 30-day return policy for unused products in their original packaging. Please contact our customer service for return instructions.</p>
+                </div>
+            </section>
+            
+            <!-- Related Products -->
+            <section class="related-products">
+                <h2 class="section-title">You May Also Like</h2>
+                
+                <div class="products-grid">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="images/Coffee.jpg" alt="Mocha Yemeni Coffee">
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">Mocha Yemeni Coffee</h3>
+                            <p class="product-price">$12.00</p>
+                            <div class="product-actions">
+                                <a href="Product-details.html#coffee" class="btn">View Details</a>
+                                <button class="btn btn-primary add-to-cart" data-product-id="3" data-product-name="Mocha Yemeni Coffee" data-product-price="12.00">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="images/raisins.jpg" alt="Yemeni Raisins">
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">Yemeni Raisins</h3>
+                            <p class="product-price">$10.00</p>
+                            <div class="product-actions">
+                                <a href="Product-details.html#raisins" class="btn">View Details</a>
+                                <button class="btn btn-primary add-to-cart" data-product-id="4" data-product-name="Yemeni Raisins" data-product-price="10.00">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="images/أساور فضة pg.jpg" alt="Yemeni Silver Bracelets">
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">Yemeni Silver Bracelets</h3>
+                            <p class="product-price">$20.00</p>
+                            <div class="product-actions">
+                                <a href="Product-details.html#silver" class="btn">View Details</a>
+                                <button class="btn btn-primary add-to-cart" data-product-id="2" data-product-name="Yemeni Silver Bracelets" data-product-price="20.00">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Yemeni Store</h3>
+                    <p>We strive to spread authentic Yemeni products around the world and support Yemeni artisans and farmers.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="Product.html">Products</a></li>
+                        <li><a href="About.html">About Us</a></li>
+                        <li><a href="Contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <p><i class="fas fa-phone"></i> +967 717205460</p>
+                    <p><i class="fas fa-envelope"></i> info@yemenistore.com</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 Yemeni Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="JavaScrapt/script.js"></script>
+    <script src="JavaScrapt/auth.js"></script>
+</body>
+</html>

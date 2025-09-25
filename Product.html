@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Yemeni Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="CSS/Styles.css">
+    <!-- <link rel="stylesheet" href="..//CSS/responsive.css"> -->
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-store"></i>
+                    Yemeni Store
+                </div>
+                
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <nav class="nav">
+                    <ul class="nav-list" id="navList">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="Product.html" class="active">Products</a></li>
+                        <li><a href="About.html">About Us</a></li>
+                        <li><a href="Contact.html">Contact</a></li>
+                        <li><a href="Login.html">Login</a></li>
+                        <li><a href="Sign Up.html">Sign Up</a></li>
+                        <li><a href="Cart.html"><i class="fas fa-shopping-cart"></i> Cart <span id="cartCount">0</span></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <h2 class="section-title">Our Products</h2>
+            
+            <!-- Product Filters -->
+            <div class="product-filters">
+                <button class="filter-btn active" data-filter="all">All Products</button>
+                <button class="filter-btn" data-filter="honey">Honey</button>
+                <button class="filter-btn" data-filter="coffee">Coffee</button>
+                <button class="filter-btn" data-filter="handicrafts">Handicrafts</button>
+                <button class="filter-btn" data-filter="food">Food</button>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="products-grid">
+                <!-- Product 1 -->
+                <div class="product-card" data-category="honey">
+                    <div class="product-image">
+                        <img src="images/عسل السدر.jpg" alt="Yemeni Sidr Honey">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Yemeni Sidr Honey</h3>
+                        <p class="product-price">$15.00</p>
+                        <p class="product-description">100% natural honey from the mountains of Yemen</p>
+                        <div class="product-actions">
+                            <a href="Product-details.html#honey" class="btn">View Details</a>
+                            <button class="btn btn-primary add-to-cart" data-product-id="1" data-product-name="Yemeni Sidr Honey" data-product-price="15.00">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="product-card" data-category="handicrafts">
+                    <div class="product-image">
+                        <img src="images/أساور فضة pg.jpg" alt="Yemeni Silver Bracelets">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Yemeni Silver Bracelets</h3>
+                        <p class="product-price">$20.00</p>
+                        <p class="product-description">Handcrafted silver jewelry made by Yemeni artisans</p>
+                        <div class="product-actions">
+                            <a href="Product-details.html#silver" class="btn">View Details</a>
+                            <button class="btn btn-primary add-to-cart" data-product-id="2" data-product-name="Yemeni Silver Bracelets" data-product-price="20.00">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="product-card" data-category="coffee">
+                    <div class="product-image">
+                        <img src="images/Coffee.jpg" alt="Mocha Yemeni Coffee">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Mocha Yemeni Coffee</h3>
+                        <p class="product-price">$12.00</p>
+                        <p class="product-description">Famous Mocha coffee from the finest Yemeni beans</p>
+                        <div class="product-actions">
+                            <a href="Product-details.html#coffee" class="btn">View Details</a>
+                            <button class="btn btn-primary add-to-cart" data-product-id="3" data-product-name="Mocha Yemeni Coffee" data-product-price="12.00">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="product-card" data-category="food">
+                    <div class="product-image">
+                        <img src="images/raisins.jpg" alt="Yemeni Raisins">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Yemeni Raisins</h3>
+                        <p class="product-price">$10.00</p>
+                        <p class="product-description">Sweet and nutritious raisins from Yemeni vineyards</p>
+                        <div class="product-actions">
+                            <a href="Product-details.html#raisins" class="btn">View Details</a>
+                            <button class="btn btn-primary add-to-cart" data-product-id="4" data-product-name="Yemeni Raisins" data-product-price="10.00">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 5 -->
+                <div class="product-card" data-category="handicrafts">
+                    <div class="product-image">
+                        <img src="images/فخار تقليدي..jpg" alt="Yemeni Pottery">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Yemeni Pottery</h3>
+                        <p class="product-price">$25.00</p>
+                        <p class="product-description">Traditional pottery handmade by Yemeni craftsmen</p>
+                        <div class="product-actions">
+                            <a href="Product-details.html#pottery" class="btn">View Details</a>
+                            <button class="btn btn-primary add-to-cart" data-product-id="5" data-product-name="Yemeni Pottery" data-product-price="25.00">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 6 -->
+                <div class="product-card" data-category="food">
+                    <div class="product-image">
+                        <img src="images/بر بلدي.jpg" alt="Yemeni Barley">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">Yemeni Barley</h3>
+                        <p class="product-price">$8.00</p>
+                        <p class="product-description">Organic barley grown in the fertile fields of Yemen</p>
+                        <div class="product-actions">
+                            <a href="Product-details.html#barley" class="btn">View Details</a>
+                            <button class="btn btn-primary add-to-cart" data-product-id="6" data-product-name="Yemeni Barley" data-product-price="8.00">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Yemeni Store</h3>
+                    <p>We strive to spread authentic Yemeni products around the world and support Yemeni artisans and farmers.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="Product.html">Products</a></li>
+                        <li><a href="About.html">About Us</a></li>
+                        <li><a href="Contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <p><i class="fas fa-phone"></i> +967 717205460</p>
+                    <p><i class="fas fa-envelope"></i> info@yemenistore.com</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 Yemeni Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="JavaScrapt/script.js"></script>
+    <script src="JavaScrapt/auth.js"></script>
+</body>
+</html>

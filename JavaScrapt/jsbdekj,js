@@ -1,0 +1,899 @@
+// Yemeni Store - Main JavaScript File
+// This file contains all the JavaScript functionality for the entire website
+
+/**
+ * ===== Global Variables =====
+ * Variables used across the entire application
+ */
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+/**
+ * ===== DOM Content Loaded =====
+ * Initialize all functionality when the DOM is fully loaded
+ */
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM fully loaded, initializing scripts...');
+    
+    // Initialize all components
+    initMobileMenu();
+    initCart();
+    updateCartCount();
+    
+    // Initialize page-specific components if they exist
+    if (document.querySelector('.filter-btn')) initProductFilters();
+    if (document.querySelector('.tab-btn')) initProductTabs();
+    if (document.querySelector('.faq-question')) initFAQAccordion();
+    if (document.querySelector('form')) initFormValidation();
+    if (document.querySelector('.quantity-controls')) initQuantitySelectors();
+    if (document.querySelector('.product-gallery img')) initImageZoom();
+    
+    initBackToTop();
+    checkLoginStatus();
+    
+    console.log('All components initialized successfully');
+});
+
+/**
+ * ===== Mobile Menu Functionality =====
+ * Handle the mobile menu toggle for small screens
+ */
+function initMobileMenu() {
+    const menuToggle = document.getElementById('menuToggle');
+    const navList = document.getElementById('navList');
+    
+    if (menuToggle && navList) {
+        menuToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            navList.classList.toggle('active');
+            menuToggle.classList.toggle('active');
+        });
+        
+        // Close menu when clicking on a link
+        const navLinks = document.querySelectorAll('.nav-list a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navList.classList.remove('active');
+                if (menuToggle) menuToggle.classList.remove('active');
+            });
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.nav') && !event.target.closest('.menu-toggle')) {
+                navList.classList.remove('active');
+                if (menuToggle) menuToggle.classList.remove('active');
+            }
+        });
+    }
+}
+
+/**
+ * ===== Shopping Cart Functionality =====
+ * Handle all cart-related operations
+ */
+function initCart() {
+    // Load cart from localStorage
+    loadCart();
+    
+    // Add event listeners to all "Add to Cart" buttons
+    const addToCartButtons = document.querySelectorAll('.add-to-cart');
+    addToCartButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product-id');
+            const productName = this.getAttribute('data-product-name');
+            const productPrice = parseFloat(this.getAttribute('data-product-price'));
+            const productImage = this.closest('.product-card')?.querySelector('img')?.src || '';
+            
+            addToCart(productId, productName, productPrice, productImage);
+            showNotification('${productName} added to cart successfully!', 'success');
+        });
+    });
+    
+    // Initialize cart page if it exists
+    if (document.getElementById('cartItems')) {
+        renderCartItems();
+        initCartQuantityControls();
+        initCouponCode();
+        initCheckoutProcess();
+    }
+}
+
+/**
+ * Load cart from localStorage
+ */
+function loadCart() {
+    try {
+        const savedCart = localStorage.getItem('cart');
+        if (savedCart) {
+            cart = JSON.parse(savedCart);
+        }
+    } catch (e) {
+        console.error('Error loading cart from localStorage:', e);
+        cart = [];
+    }
+}
+
+/**
+ * Add a product to the cart
+ * @param {string} id - Product ID
+ * @param {string} name - Product name
+ * @param {number} price - Product price
+ * @param {string} image - Product image URL
+ */
+function addToCart(id, name, price, image) {
+    // Check if product already exists in cart
+    const existingItem = cart.find(item => item.id === id);
+    
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: id,
+            name: name,
+            price: price,
+            image: image,
+            quantity: 1
+        });
+    }
+    
+    // Save to localStorage
+    try {
+        localStorage.setItem('cart', JSON.stringify(cart));
+    } catch (e) {
+        console.error('Error saving cart to localStorage:', e);
+        showNotification('Error saving your cart. Please try again.', 'error');
+        return;
+    }
+    
+    // Update cart count
+    updateCartCount();
+    
+    // Update cart page if it exists
+    if (document.getElementById('cartItems')) {
+        renderCartItems();
+    }
+}
+
+/**
+ * Update the cart count in the navigation
+ */
+function updateCartCount() {
+    const cartCountElements = document.querySelectorAll('#cartCount, .cart-count');
+    const totalItems = cart.reduce((total, item) => total + (item.quantity || 0), 0);
+    
+    cartCountElements.forEach(element => {
+        element.textContent = totalItems;
+        
+        // Show/hide based on cart contents
+        if (totalItems > 0) {
+            element.style.display = 'inline-block';
+        } else {
+            element.style.display = 'none';
+        }
+    });
+    
+    // Show/hide empty cart message
+    const cartEmpty = document.getElementById('cartEmpty');
+    const cartFilled = document.getElementById('cartFilled');
+    
+    if (cartEmpty && cartFilled) {
+        if (totalItems > 0) {
+            cartEmpty.style.display = 'none';
+            cartFilled.style.display = 'block';
+        } else {
+            cartEmpty.style.display = 'block';
+            cartFilled.style.display = 'none';
+        }
+    }
+}
+
+/**
+ * Render cart items on the cart page
+ */
+function renderCartItems() {
+    const cartItemsContainer = document.getElementById('cartItems');
+    if (!cartItemsContainer) return;
+    
+    cartItemsContainer.innerHTML = '';
+    
+    if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<tr><td colspan="5" class="text-center">Your cart is empty</td></tr>';
+        updateCartTotals();
+        return;
+    }
+    
+    cart.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                <div class="cart-item-info">
+                    ${item.image ? <img src="${item.image}" alt="${item.name}" width="50"> : ''?
+                    <span>${item.name}</span>
+                </div>
+            </td>
+            <><td>$${item.price.toFixed(2)}</td><td>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn decrease" data-id="${item.id}">-</button>
+                        <input type="number" value="${item.quantity}" min="1" class="quantity-input"></input>
+                        <button class="quantity-btn increase" data-id="${item.id}">+</button>
+                    </div>
+                </td><td>$${(item.price * item.quantity).toFixed(2)}</td><td>
+                        <button class="remove-from-cart" data-id="${item.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>15
+                    </td></>
+        `;
+        cartItemsContainer.appendChild(row);
+    });
+    
+    updateCartTotals();
+}
+
+/**
+ * Initialize quantity controls in the cart
+ */
+function initCartQuantityControls() {
+    document.addEventListener('click', function(event) {
+        // Increase quantity
+        if (event.target.classList.contains('increase')) {
+            const productId = event.target.getAttribute('data-id');
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += 1;
+                updateCart();
+            }
+        }
+        
+        // Decrease quantity
+        if (event.target.classList.contains('decrease')) {
+            const productId = event.target.getAttribute('data-id');
+            const item = cart.find(item => item.id === productId);
+            if (item && item.quantity > 1) {
+                item.quantity -= 1;
+                updateCart();
+            }
+        }
+        
+        // Remove item
+        if (event.target.classList.contains('remove-from-cart') || 
+            event.target.closest('.remove-from-cart')) {
+            const button = event.target.classList.contains('remove-from-cart') ? 
+                          event.target : event.target.closest('.remove-from-cart');
+            const productId = button.getAttribute('data-id');
+            removeFromCart(productId);
+        }
+    });
+    
+    // Handle direct input changes
+    document.addEventListener('change', function(event) {
+        if (event.target.classList.contains('quantity-input')) {
+            const row = event.target.closest('tr');
+            if (!row) return;
+            
+            const button = row.querySelector('.quantity-btn');
+            if (!button) return;
+            
+            const productId = button.getAttribute('data-id');
+            const newQuantity = parseInt(event.target.value);
+            
+            if (newQuantity > 0) {
+                const item = cart.find(item => item.id === productId);
+                if (item) {
+                    item.quantity = newQuantity;
+                    updateCart();
+                }
+            } else {
+                event.target.value = 1;
+            }
+        }
+    });
+}
+
+/**
+ * Update cart and UI
+ */
+function updateCart() {
+    try {
+        localStorage.setItem('cart', JSON.stringify(cart));
+        renderCartItems();
+        updateCartCount();
+    } catch (e) {
+        console.error('Error updating cart:', e);
+        showNotification('Error updating cart. Please try again.', 'error');
+    }
+}
+
+/**
+ * Remove item from cart
+ * @param {string} productId - ID of the product to remove
+ */
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    updateCart();
+    showNotification('Item removed from cart', 'success');
+}
+
+/**
+ * Update cart totals
+ */
+function updateCartTotals() {
+    const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+    const shipping = subtotal > 0 ? (subtotal > 50 ? 0 : 5) : 0;
+    const tax = subtotal * 0.1; // 10% tax
+    const total = subtotal + shipping + tax;
+    
+    if (document.getElementById('cartSubtotal')) {
+        document.getElementById('cartSubtotal').textContent = $${subtotal.toFixed(2)};
+    }
+    if (document.getElementById('cartShipping')) {
+        document.getElementById('cartShipping').textContent = $${shipping.toFixed(2)};
+    }
+    if (document.getElementById('cartTax')) {
+        document.getElementById('cartTax').textContent = $${tax.toFixed(2)};
+    }
+    if (document.getElementById('cartTotal')) {
+        document.getElementById('cartTotal').textContent = $${total.toFixed(2)};
+    }
+}
+
+/**
+ * Initialize coupon code functionality
+ */
+function initCouponCode() {
+    const applyCouponBtn = document.getElementById('applyCoupon');
+    if (applyCouponBtn) {
+        applyCouponBtn.addEventListener('click', function() {
+            const couponCode = document.getElementById('couponCode').value;
+            applyCoupon(couponCode);
+        });
+    }
+}
+
+/**
+ * Apply coupon code
+ * @param {string} code - Coupon code to apply
+ */
+function applyCoupon(code) {
+    // Simple coupon validation
+    const validCoupons = {
+        'YEMENI10': 0.1, // 10% discount
+        'WELCOME15': 0.15, // 15% discount
+        'FREESHIP': 'free-shipping' // Free shipping
+    };
+    
+    if (validCoupons[code]) {
+        showNotification('Coupon applied successfully!', 'success');
+        // Here you would implement the actual discount logic
+    } else {
+        showNotification('Invalid coupon code', 'error');
+    }
+}
+
+/**
+ * Initialize checkout process
+ */
+function initCheckoutProcess() {
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', function() {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty', 'error');
+                return;
+            }
+            
+            // Check if user is logged in
+            if (!currentUser) {
+                showNotification('Please log in to continue with checkout', 'error');
+                // Redirect to login page after a delay
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+                return;
+            }
+            
+            // Proceed to checkout
+            showNotification('Redirecting to checkout...', 'success');
+            // In a real application, you would redirect to a checkout page
+            // window.location.href = 'checkout.html';
+        });
+    }
+}
+
+/**
+ * ===== Product Filtering =====
+ * Handle product filtering on the products page
+ */
+function initProductFilters() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const productCards = document.querySelectorAll('.product-card');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from all buttons
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            const filter = this.getAttribute('data-filter');
+            
+            // Filter products
+            productCards.forEach(card => {
+                if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+}
+
+/**
+ * ===== Product Tabs =====
+ * Handle product detail tabs
+ */
+function initProductTabs() {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    if (tabButtons.length > 0) {
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Remove active class from all buttons and contents
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding content
+                this.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+    }
+}
+
+/**
+ * ===== FAQ Accordion =====
+ * Handle FAQ accordion on the contact page
+ */
+function initFAQAccordion() {
+    const faqQuestions = document.querySelectorAll('.faq-question');
+    
+    faqQuestions.forEach(question => {
+        question.addEventListener('click', function() {
+            this.classList.toggle('active');
+            
+            const answer = this.nextElementSibling;
+            if (answer.style.maxHeight) {
+                answer.style.maxHeight = null;
+                answer.classList.remove('active');
+            } else {
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+                answer.classList.add('active');
+            }
+        });
+    });
+}
+
+/**
+ * ===== Form Validation =====
+ * Handle form validation for all forms
+ */
+function initFormValidation() {
+    const forms = document.querySelectorAll('form');
+    
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!validateForm(this)) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    // Real-time validation for input fields
+    const inputs = document.querySelectorAll('input[required], textarea[required]');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+        
+        input.addEventListener('input', function() {
+            clearFieldError(this);
+        });
+    });
+    
+    // Password toggle functionality
+    const passwordToggle = document.getElementById('passwordToggle');
+    if (passwordToggle) {
+        passwordToggle.addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            if (!passwordInput) return;
+            
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            }
+        });
+    }
+}
+
+/**
+ * Validate a form
+ * @param {HTMLFormElement} form - The form to validate
+ * @returns {boolean} - True if form is valid, false otherwise
+ */
+function validateForm(form) {
+    let isValid = true;
+    const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
+    
+    inputs.forEach(input => {
+        if (!validateField(input)) {
+            isValid = false;
+        }
+    });
+    
+    // Special validation for password confirmation
+    const password = form.querySelector('#password');
+    const confirmPassword = form.querySelector('#confirmPassword');
+    
+    if (password && confirmPassword && password.value !== confirmPassword.value) {
+        showFieldError(confirmPassword, 'Passwords do not match');
+        isValid = false;
+    }
+    
+    if (!isValid) {
+        showNotification('Please fix the errors in the form', 'error');
+    } else {
+        showNotification('Form submitted successfully!', 'success');
+    }
+    
+    return isValid;
+}
+
+/**
+ * Validate a single form field
+ * @param {HTMLElement} field - The field to validate
+ * @returns {boolean} - True if field is valid, false otherwise
+ */
+function validateField(field) {
+    let isValid = true;
+    let errorMessage = '';
+    
+    // Clear previous error
+    clearFieldError(field);
+    
+    // Check if field is empty
+    if (!field.value.trim()) {
+        errorMessage = 'This field is required';
+        isValid = false;
+    }
+    
+    // Email validation
+    else if (field.type === 'email' && !isValidEmail(field.value)) {
+        errorMessage = 'Please enter a valid email address';
+        isValid = false;
+    }
+    
+    // Password validation
+    else if (field.type === 'password' && field.value.length < 6) {
+        errorMessage = 'Password must be at least 6 characters';
+        isValid = false;
+    }
+    
+    if (!isValid) {
+        showFieldError(field, errorMessage);
+    }
+    
+    return isValid;
+}
+
+/**
+ * Check if email is valid
+ * @param {string} email - Email to validate
+ * @returns {boolean} - True if email is valid
+ */
+function isValidEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+/**
+ * Show field error message
+ * @param {HTMLElement} field - The field with error
+ * @param {string} message - Error message
+ */
+function showFieldError(field, message) {
+    field.classList.add('error');
+    
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.textContent = message;
+    errorDiv.style.color = '#e74c3c';
+    errorDiv.style.fontSize = '0.8rem';
+    errorDiv.style.marginTop = '5px';
+    
+    field.parentNode.appendChild(errorDiv);
+}
+
+/**
+ * Clear field error message
+ * @param {HTMLElement} field - The field to clear error from
+ */
+function clearFieldError(field) {
+    field.classList.remove('error');
+    
+    const errorDiv = field.parentNode.querySelector('.error-message');
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+}
+
+/**
+ * ===== Quantity Selectors =====
+ * Handle quantity selectors on product pages
+ */
+function initQuantitySelectors() {
+    const quantityControls = document.querySelectorAll('.quantity-controls');
+    
+    quantityControls.forEach(control => {
+        const decreaseBtn = control.querySelector('.quantity-btn:first-child');
+        const increaseBtn = control.querySelector('.quantity-btn:last-child');
+        const input = control.querySelector('.quantity-input');
+        
+        if (decreaseBtn && increaseBtn && input) {
+            decreaseBtn.addEventListener('click', function() {
+                let value = parseInt(input.value);
+                if (value > 1) {
+                    input.value = value - 1;
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                let value = parseInt(input.value);
+                input.value = value + 1;
+            });
+            
+            input.addEventListener('change', function() {
+                if (this.value < 1 || isNaN(this.value)) {
+                    this.value = 1;
+                }
+            });
+        }
+    });
+}
+
+/**
+ * ===== Image Zoom =====
+ * Handle image zoom on product details page
+ */
+function initImageZoom() {
+    const productImages = document.querySelectorAll('.product-gallery img');
+    
+    productImages.forEach(image => {
+        image.addEventListener('click', function() {
+            this.classList.toggle('zoomed');
+        });
+    });
+}
+
+/**
+ * ===== Back to Top Button =====
+ * Handle back to top functionality
+ */
+function initBackToTop() {
+    const backToTopBtn = document.createElement('button');
+    backToTopBtn.id = 'backToTop';
+    backToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+    backToTopBtn.title = 'Back to top';
+    backToTopBtn.style.display = 'none';
+    backToTopBtn.style.position = 'fixed';
+    backToTopBtn.style.bottom = '20px';
+    backToTopBtn.style.right = '20px';
+    backToTopBtn.style.width = '50px';
+    backToTopBtn.style.height = '50px';
+    backToTopBtn.style.borderRadius = '50%';
+    backToTopBtn.style.backgroundColor = '#e74c3c';
+    backToTopBtn.style.color = 'white';
+    backToTopBtn.style.border = 'none';
+    backToTopBtn.style.cursor = 'pointer';
+    backToTopBtn.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.2)';
+    backToTopBtn.style.zIndex = '999';
+    
+    document.body.appendChild(backToTopBtn);
+    
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            backToTopBtn.style.display = 'block';
+        } else {
+            backToTopBtn.style.display = 'none';
+        }
+    });
+    
+    backToTopBtn.addEventListener('click', function() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+}
+
+/**
+ * ===== Login Status =====
+ * Check and update login status
+ */
+function checkLoginStatus() {
+    const loginLink = document.querySelector('a[href="login.html"]');
+    const signupLink = document.querySelector('a[href="signup.html"]');
+    const userMenu = document.getElementById('userMenu');
+    
+    if (currentUser) {
+        // User is logged in
+        if (loginLink) loginLink.textContent = 'Logout';
+        if (signupLink) signupLink.style.display = 'none';
+        
+        if (userMenu) {
+            userMenu.style.display = 'block';
+            const userName = userMenu.querySelector('.user-name');
+            if (userName) userName.textContent = currentUser.name;
+        }
+        
+        // Change login link to logout functionality
+        if (loginLink) {
+            loginLink.href = '#';
+            loginLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                logout();
+            });
+        }
+    } else {
+        // User is not logged in
+        if (userMenu) {
+            userMenu.style.display = 'none';
+        }
+    }
+}
+
+/**
+ * Logout user
+ */
+function logout() {
+    localStorage.removeItem('currentUser');
+    currentUser = null;
+    showNotification('Logged out successfully', 'success');
+    
+    // Reload page after a short delay
+    setTimeout(() => {
+        window.location.reload();
+    }, 1000);
+}
+
+/**
+ * ===== Notification System =====
+ * Show notification messages
+ * @param {string} message - Notification message
+ * @param {string} type - Notification type (success, error, warning, info)
+ */
+function showNotification(message, type = 'info') {
+    // Remove existing notifications
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(notification => {
+        notification.remove();
+    });
+    
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = notification ${type};
+    
+    // Set background color based on type
+    const colors = {
+        success: '#27ae60',
+        error: '#e74c3c',
+        warning: '#f39c12',
+        info: '#3498db'
+    };
+    
+    notification.style.cssText = "
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 5px;
+        color: white;
+        z-index: 1000;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        max-width: 400px;
+        background-color: ${colors[type] || colors.info};
+    ";
+    
+    notification.innerHTML = "
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <span>${message}</span>
+        </div>
+        <button class="notification-close">&times;</button>
+    ";
+    
+    // Add icon based on type
+    const icon = notification.querySelector('.notification-icon');
+    switch (type) {
+        case 'success':
+            icon.classList.add('fas', 'fa-check-circle');
+            break;
+        case 'error':
+            icon.classList.add('fas', 'fa-exclamation-circle');
+            break;
+        case 'warning':
+            icon.classList.add('fas', 'fa-exclamation-triangle');
+            break;
+        default:
+            icon.classList.add('fas', 'fa-info-circle');
+    }
+    
+    // Add close functionality
+    notification.querySelector('.notification-close').addEventListener('click', function() {
+        notification.remove();
+    });
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 10);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 300);
+        }
+    }, 5000);
+}
+
+// Add CSS for error states
+const style = document.createElement('style');
+style.textContent = "
+    .error {
+        border-color: #e74c3c !important;
+    }
+    
+    .error-message {
+        color: #e74c3c;
+        font-size: 0.8rem;
+        margin-top: 5px;
+    }
+    
+    .zoomed {
+        transform: scale(1.5);
+        transition: transform 0.3s ease;
+        z-index: 100;
+        position: relative;
+    }
+    
+    @media (max-width: 768px) {
+        #backToTop {
+            bottom: 70px;
+            right: 15px;
+        }
+    }
+";
+document.head.appendChild(style);
+
+console.log('JavaScript file loaded successfully');
